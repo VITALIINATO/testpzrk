@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="icon.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЦІЛІ</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: #234b30;
+            background-image:
+                repeating-linear-gradient(45deg,
+                    rgba(255, 255, 255, 0.02) 0px,
+                    rgba(255, 255, 255, 0.02) 1px,
+                    transparent 1px,
+                    transparent 20px),
+                linear-gradient(to bottom right, #2e5a3f, #1f442c);
+            background-size: 100% 100%, cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quiz-container {
+            box-sizing: border-box;
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            padding: 20px;
+            border: 3px solid #228B22;
+            background: rgba(0, 50, 0, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            margin: 0px;
+            display: flex;
+            flex-direction: column;
+            min-height: 95vh;
+        }
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            opacity: 0.1;
+            filter: grayscale(0.7);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2d88b3, #1e4d5b);
+            transition: width 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            top: 0;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 3px 0;
+            color: #fff;
+            text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
+        }
+        .question {
+            font-size: 22px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+        .option {
+            background-color: #228B22;
+            color: #fff;
+            font-size: 16px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            font-weight: bold;
+            text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .option:last-child {
+            margin-bottom: 0;
+        }
+        .option:hover {
+            background-color: #1ac21a;
+            transform: scale(1.02);
+            transform-origin: center;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
+        }
+        .option-letter {
+            font-weight: bold;
+            margin-right: 12px;
+            min-width: 24px;
+            color: #ffd700;
+        }
+        .result {
+            font-size: 18px;
+            background-color: rgba(0, 50, 0, 0.95);
+            color: #f0f0f0;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(34, 139, 34, 0.5);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+            font-weight: bold;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .next-button {
+            display: none;
+            padding: 10px 35px;
+            font-size: 16px;
+            background-color: #1e4d5b;
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            margin-bottom: 15px;
+        }
+        .next-button:hover {
+            background-color: #163842;
+            transform: scale(1.05);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+        }
+        .restart-button {
+            display: none;
+            padding: 14px 35px;
+            font-size: 18px;
+            background-color: #2e8b57;
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+        }
+        .restart-button:hover {
+            background-color: #226633;
+            transform: scale(1.05);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+        }
+        footer {
+            margin-top: auto;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .result.correct {
+            background-color: rgba(46, 139, 87, 0.9);
+            color: #e0ffe0;
+            border: 1px solid rgba(46, 139, 87, 0.7);
+        }
+        .result.incorrect {
+            background-color: rgba(178, 34, 34, 0.9);
+            color: #ffe0e0;
+            border: 1px solid rgba(178, 34, 34, 0.7);
+        }
+        .record-display {
+            font-size: 10px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 12px;
+            display: inline-block;
+            min-width: 200px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .record-display:hover {
+            background-color: rgba(255, 215, 0, 0.2);
+            transform: scale(1.05);
+        }
+        .errors-list {
+            text-align: left;
+            color: #fff;
+            font-size: 16px;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+        .difficulty-selection {
+            text-align: center;
+            padding: 40px 20px;
+            background: transparent;
+            border-radius: 20px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+        .difficulty-btn, .difficulty-btn2 {
+            background-color: #302e8b;
+            color: white;
+            font-size: 18px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            min-width: 200px;
+            font-weight: bold;
+            margin: 10px;
+            display: inline-block;
+        }
+        .difficulty-btn2 {
+            background-color: #8b2e2e;
+        }
+        .difficulty-btn:hover, .difficulty-btn2:hover {
+            background-color: #226622;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
+        }
+        @media (max-width: 600px) {
+            .quiz-container {
+                max-width: 95%;
+                padding: 15px;
+            }
+            .question {
+                font-size: 18px;
+                padding: 12px 15px;
+            }
+            .option {
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+            .difficulty-btn, .difficulty-btn2 {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="difficulty-selection" id="difficultySelection">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">Оберіть рівень складності:</h2>
+            <button id="easyMode" class="difficulty-btn">Легше</button>
+            <button id="hardMode" class="difficulty-btn2">Складніше</button>
+        </div>
+        <div class="background-image" id="backgroundImage"></div>
+        <div class="record-display" id="recordDisplay"></div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-text" id="progressText">1 з 10</div>
+        </div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <button class="next-button" id="nextButton">Далі</button>
+        <div class="result" id="result"></div>
+        <div class="errors-list" id="errorsList"></div>
+        <button class="restart-button" id="restartButton">Почати знову</button>
+        <audio id="soundRight" src="right.mp3"></audio>
+        <audio id="soundWrong" src="wrong.mp3"></audio>
+        <footer>
+            <a href="index.html" style="color: #aaa; text-decoration: none;">&copy; 2025 NATO</a>
+        </footer>
+    </div>
+    <script>
+        let quizInstance = null;
+        function startQuiz(mode) {
+            document.getElementById("difficultySelection").style.display = "none";
+            document.querySelectorAll(".quiz-container > *").forEach(el => {
+                if (el.id !== "difficultySelection") el.style.display = "block";
+            });
+            quizInstance = new Quiz(questions, mode);
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            startQuiz("multiple-choice");
+            
+            document.getElementById('restartButton').onclick = function() {
+                window.location.href = "index.html";
+            };
+        });
+        document.getElementById('recordDisplay').addEventListener('click', function() {
+            if (quizInstance && confirm("Ви впевнені, що хочете скинути рекорд?")) {
+                quizInstance.resetRecord();
+            }
+        });
+        class Quiz {
+            constructor(questions, mode = "multiple-choice") {
+                this.questions = questions;
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.errors = [];
+                this.mode = mode;
+                this.shuffleQuestions();
+                this.showQuestion();
+                this.initRecordDisplay();
+                this.awaitingNext = false;
+            }
+            initRecordDisplay() {
+                const recordDisplay = document.getElementById('recordDisplay');
+                const total = this.questions.length;
+                let recordKey = "quizRecord_easy";
+                const savedRecord = localStorage.getItem(recordKey);
+                if (savedRecord && total) {
+                    recordDisplay.innerText = `Рекорд: ${savedRecord} з ${total}`;
+                } else {
+                    recordDisplay.innerText = `Рекорд: 0 з ${total || 10}`;
+                }
+            }
+            shuffleQuestions() {
+                for (let i = this.questions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.questions[i], this.questions[j]] = [this.questions[j], this.questions[i]];
+                }
+            }
+            showQuestion() {
+                const currentQuestion = this.questions[this.currentQuestionIndex];
+                document.getElementById('question').innerText = currentQuestion.question;
+                this.showOptions(currentQuestion.options);
+                this.setBackgroundImage(currentQuestion.image);
+                document.getElementById('result').innerText = '';
+                document.getElementById('result').className = 'result';
+                document.getElementById('restartButton').style.display = 'none';
+                document.getElementById('nextButton').style.display = 'none';
+                document.getElementById('errorsList').innerHTML = '';
+                document.getElementById('errorsList').style.display = 'none';
+                this.updateProgress();
+                this.awaitingNext = false;
+            }
+            showOptions(options) {
+                const optionsContainer = document.getElementById("options");
+                optionsContainer.innerHTML = "";
+                this.shuffleOptions(options);
+                const numbers = ['1', '2', '3', '4'];
+                options.forEach((option, index) => {
+                    const button = document.createElement("button");
+                    button.className = "option";
+                    const number = numbers[index] || (index + 1).toString();
+                    button.innerHTML = `<span class="option-letter">${number}.</span>${option.text}`;
+                    button.onclick = () => this.checkAnswer(option, index);
+                    optionsContainer.appendChild(button);
+                });
+            }
+            shuffleOptions(options) {
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+            }
+            checkAnswer(selectedOption, selectedIndex) {
+                if (this.awaitingNext) return;
+                
+                const soundRight = document.getElementById("soundRight");
+                const soundWrong = document.getElementById("soundWrong");
+                const currentQuestion = this.questions[this.currentQuestionIndex];
+                const selectedText = selectedOption.text;
+                
+                let correctIndex = -1;
+                let correctText = "";
+                for (let i = 0; i < currentQuestion.options.length; i++) {
+                    if (currentQuestion.options[i].correct) {
+                        correctIndex = i;
+                        correctText = currentQuestion.options[i].text;
+                        break;
+                    }
+                }
+                const correctNumber = correctIndex + 1;
+                
+                if (selectedOption.correct) {
+                    this.score++;
+                    document.getElementById('result').innerText = 'Вірно!';
+                    document.getElementById('result').className = 'result correct';
+                    soundRight.currentTime = 0;
+                    soundRight.play();
+                } else {
+                    this.errors.push({ question: currentQuestion.question, user: selectedText, correct: correctText });
+                    document.getElementById('result').innerText = `Невірно. Правильна відповідь: ${correctNumber}`;
+                    document.getElementById('result').className = 'result incorrect';
+                    soundWrong.currentTime = 0;
+                    soundWrong.play();
+                }
+                
+                const optionButtons = document.querySelectorAll('.option');
+                optionButtons.forEach(button => {
+                    button.disabled = true;
+                    button.style.opacity = '0.6';
+                    button.style.cursor = 'not-allowed';
+                });
+                
+                document.getElementById('nextButton').style.display = 'block';
+                this.awaitingNext = true;
+            }
+            moveToNextQuestion() {
+                this.currentQuestionIndex++;
+                if (this.currentQuestionIndex < this.questions.length) {
+                    this.showQuestion();
+                } else {
+                    this.showResult();
+                }
+            }
+            showResult() {
+                const total = this.questions.length;
+                const score = this.score;
+                document.getElementById('question').innerText = `Ваш результат: ${score} з ${total}`;
+                document.getElementById('options').innerHTML = '';
+                document.getElementById('result').style.display = 'none';
+                document.getElementById('nextButton').style.display = 'none';
+                const errorsList = document.getElementById('errorsList');
+                errorsList.style.display = 'block';
+                errorsList.innerHTML = '<strong>Помилки:</strong><br>';
+                if (this.errors.length === 0) {
+                    errorsList.innerHTML += '<br>Усі відповіді правильні!';
+                } else {
+                    this.errors.forEach(err => {
+                        errorsList.innerHTML += `<br>Питання: "${err.question}"<br><br>Ваша відповідь: "${err.user}"<br><br>Правильна відповідь: "${err.correct}"<br><br>`;
+                    });
+                }
+                document.getElementById('progressText').innerText = '';
+                document.getElementById('progressFill').style.width = '100%';
+                document.getElementById('restartButton').style.display = 'block';
+                let recordKey = "quizRecord_easy";
+                const currentScore = score;
+                const savedRecord = localStorage.getItem(recordKey);
+                let record = savedRecord ? parseInt(savedRecord) : 0;
+                const recordDisplay = document.getElementById('recordDisplay');
+                if (currentScore > record) {
+                    localStorage.setItem(recordKey, currentScore);
+                    recordDisplay.innerText = `Рекорд: ${currentScore} з ${total}`;
+                } else {
+                    recordDisplay.innerText = `Рекорд: ${record} з ${total}`;
+                }
+            }
+            updateProgress() {
+                const totalQuestions = this.questions.length;
+                const progressPercent = totalQuestions === 0 ? 0 : (this.currentQuestionIndex / totalQuestions) * 100;
+                document.getElementById('progressText').innerText = `${this.currentQuestionIndex + 1} з ${totalQuestions}`;
+                document.getElementById('progressFill').style.width = `${((this.currentQuestionIndex) / totalQuestions) * 100}%`;
+            }
+            setBackgroundImage(imageUrl) {
+                const bgImage = document.getElementById('backgroundImage');
+                bgImage.style.backgroundImage = imageUrl ? `url(${imageUrl})` : 'none';
+                bgImage.style.opacity = imageUrl ? '0.15' : '0';
+            }
+            resetRecord() {
+                const recordKey = "quizRecord_easy";
+                localStorage.removeItem(recordKey);
+                this.initRecordDisplay();
+            }
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById('nextButton').onclick = function() {
+                if (quizInstance) {
+                    quizInstance.moveToNextQuestion();
+                }
+            };
+        });
+        
+        const questions = [
+            {
+                question: "Який основний принцип наведення ракети RBS-70?",
+                options: [
+                    { text: "Ракета отримує координати GPS від прицілу і слідує за ними до цілі.", correct: false },
+                    { text: "Ракета слідує за променем наведення, який створюється в прицілі.", correct: true },
+                    { text: "Наведення здійснюється за допомогою проводів, які розмотуються з ракети після запуску.", correct: false },
+                    { text: "Ракета використовує інфрачервону головку самонаведення для захоплення теплової сигнатури цілі.", correct: false }
+                ]
+            },
+            {
+                question: "Як ракета визначає свою позицію всередині коридору наведення?",
+                options: [
+                    { text: "Використовуючи власну інерціальну систему навігації для відстеження відхилень від курсу.", correct: false },
+                    { text: "Шляхом аналізу інтенсивності лазерного променя в чотирьох різних точках на своєму корпусі.", correct: false },
+                    { text: "Вона отримує закодовані цифрові сигнали, які точно вказують її координати.", correct: false },
+                    { text: "За допомогою вимірювання різниці в часі між очікуваним і фактичним моментом проходження променя через приймач.", correct: true }
+                ]
+            },
+            {
+                question: "Яке призначення системи зум-об'єктивів у прицілі?",
+                options: [
+                    { text: "Для збільшення потужності лазерного променя по мірі віддалення ракети.", correct: false },
+                    { text: "Для зміни кута конуса коридору наведення з метою підтримки постійної інтенсивності світла та збільшення роздільної здатності.", correct: true },
+                    { text: "Для збільшення зображення цілі для оператора.", correct: false },
+                    { text: "Для автоматичної фокусировки променя наведення на цілі.", correct: false }
+                ]
+            },
+            {
+                question: "У який момент після запуску ракети може знадобитися грубе прицілювання?",
+                options: [
+                    { text: "Коли дзеркало системи точного прицілювання наближається до своєї межі відхилення.", correct: true },
+                    { text: "Якщо ціль виконує різкий маневр ухилення.", correct: false },
+                    { text: "Відразу після запуску, щоб зловити ракету в промінь наведення.", correct: false },
+                    { text: "Грубе прицілювання ніколи не використовується після запуску ракети.", correct: false }
+                ]
+            },
+            {
+                question: "Яку форму має коридор наведення і як він формується?",
+                options: [
+                    { text: "Циліндричну; формується чотирма статичними лазерними променями, що визначають його межі.", correct: false },
+                    { text: "Конічну; формується лазерним променем, який здійснює горизонтальні та вертикальні розгортки.", correct: true },
+                    { text: "Прямокутну; формується двома коливальними лазерними площинами.", correct: false },
+                    { text: "Сферичну; генерується самою ракетою навколо себе.", correct: false }
+                ]
+            },
+            {
+                question: "Яка основна функція джойстика для великого пальця після запуску ракети?",
+                options: [
+                    { text: "Надсилання команди на підрив бойової частини ракети.", correct: false },
+                    { text: "Зміна швидкості лінії прицілювання та променя наведення шляхом керування сервопривідним дзеркалом.", correct: true },
+                    { text: "Пряме керування кермами ракети.", correct: false },
+                    { text: "Регулювання рівня збільшення зуму в телескопі.", correct: false }
+                ]
+            },
+            {
+                question: "Чому перед запуском приціл встановлюється з номінальною вертикальною похибкою в 2 градуси вгору?",
+                options: [
+                    { text: "Щоб врахувати кривизну Землі на великих відстанях.", correct: false },
+                    { text: "Щоб запобігти падінню ракети нижче коридору наведення відразу після запуску.", correct: true },
+                    { text: "Щоб компенсувати очікувану швидкість набору висоти ціллю.", correct: false },
+                    { text: "Щоб покращити огляд цілі для оператора поверх ракетного контейнера.", correct: false }
+                ]
+            },
+            {
+                question: "Що відбувається приблизно через 1,4 секунди після пострілу?",
+                options: [
+                    { text: "Вмикається маршовий двигун ракети.", correct: false },
+                    { text: "Вмикається система зум-об'єктивів коридору наведення.", correct: true },
+                    { text: "Відбувається перша синхронізація 'годинників' ракети з прицілом.", correct: false },
+                    { text: "Активується система точного прицілювання з сервоприводом.", correct: false }
+                ]
+            },
+            {
+                question: "Яким чином електроніка ракети синхронізується з електронікою прицілу під час польоту?",
+                options: [
+                    { text: "Ракета і приціл працюють незалежно після попередньої синхронізації перед запуском.", correct: false },
+                    { text: "Внутрішні 'годинники' ракети постійно синхронізуються імпульсами самого променя наведення.", correct: true },
+                    { text: "Синхронізація відбувається лише один раз у момент запуску.", correct: false },
+                    { text: "Окремий радіоканал використовується для передачі даних синхронізації від прицілу до ракети.", correct: false }
+                ]
+            },
+            {
+                question: "Як співвідносяться лінія прицілювання телескопа та центральна лінія коридору наведення?",
+                options: [
+                    { text: "Центральна лінія коридору завжди направлена трохи попереду лінії прицілювання для упередження цілі.", correct: false },
+                    { text: "Вони збігаються, що гарантує направленість коридору наведення точно туди, куди цілиться оператор.", correct: true },
+                    { text: "Вони не пов'язані; оператор наводить телескоп, а окрема система вирівнює коридор.", correct: false },
+                    { text: "Центральна лінія коридору зміщена відносно лінії прицілювання на фіксований кут у 2 градуси.", correct: false }
+                ]
+            },
+            {
+                question: "Яке основне завдання виконує оператор за допомогою прицілу до моменту запуску ракети?",
+                options: [
+                    { text: "Виконує грубе прицілювання, суміщаючи ціль з діоптричним кільцем, а потім відстежує її в телескопі.", correct: true },
+                    { text: "Синхронізує електроніку прицілу з електронікою ракети, відпустивши запобіжник.", correct: false },
+                    { text: "Активує серво-керовану систему точного прицілювання за допомогою джойстика.", correct: false },
+                    { text: "Встановлює номінальну вертикальну похибку в 2°, щоб компенсувати вплив вітру.", correct: false }
+                ]
+            },
+            {
+                question: "Що відбувається з системою прицілювання одразу після запуску ракети?",
+                options: [
+                    { text: "Оператор продовжує використовувати діоптричне кільце для супроводження цілі.", correct: false },
+                    { text: "Ракета автоматично захоплює ціль і далі летить без участі оператора.", correct: false },
+                    { text: "Вмикається серво-керована система точного прицілювання з рухомим дзеркалом.", correct: true },
+                    { text: "Центральна лінія коридору наведення фіксується відносно контейнера ракети.", correct: false }
+                ]
+            },
+            {
+                question: "Як оператор керує лінією прицілювання та променем наведення під час фази точного відстеження цілі?",
+                options: [
+                    { text: "Натискаючи кнопку для автоматичного захоплення та супроводження цілі.", correct: false },
+                    { text: "За допомогою джойстика, який змінює швидкість руху лінії прицілювання.", correct: true },
+                    { text: "Повертаючи весь приціл по вертикалі та горизонталі.", correct: false },
+                    { text: "Змінюючи фокусну відстань зум-об'єктива вручну.", correct: false }
+                ]
+            },
+            {
+                question: "Що має зробити оператор, коли серво-кероване дзеркало досягає своєї межі відхилення під час відстеження цілі?",
+                options: [
+                    { text: "Перезапустити систему прицілювання.", correct: false },
+                    { text: "Виконати грубе прицілювання, повернувши весь приціл у напрямку, вказаному сигналами в телескопі.", correct: true },
+                    { text: "Відпустити джойстик, щоб дзеркало повернулося у вихідне положення.", correct: false },
+                    { text: "Чекати, доки система автоматично скине положення дзеркала в центр.", correct: false }
+                ]
+            },
+            {
+                question: "Яка ключова зміна відбувається з дзеркалом у системі прицілювання безпосередньо перед запуском ракети?",
+                options: [
+                    { text: "Воно синхронізується з 'годинником' ракети для передачі даних.", correct: false },
+                    { text: "Воно швидко обертається для калібрування гіро-стабілізованої платформи.", correct: false },
+                    { text: "Воно переходить зі знерухомленого стану в рухомий для роботи серво-керування.", correct: true },
+                    { text: "Воно автоматично налаштовує свій кут на номінальну вертикальну похибку 2°.", correct: false }
+                ]
+            },
+            {
+                question: "Що таке коридор наведення?",
+                options: [
+                    { text: "Діапазон радіочастот, що використовується для зв'язку між прицілом та ракетою.", correct: false },
+                    { text: "Зона на екрані прицілу, в якій оператор повинен утримувати ціль.", correct: false },
+                    { text: "Фізичний канал в пусковому контейнері, який задає початковий напрямок ракети.", correct: false },
+                    { text: "Віртуальний тунель, утворений лазерним променем, всередині якого ракета визначає своє положення.", correct: true }
+                ]
+            },
+            {
+                question: "В яких межах система намагається підтримувати радіус коридору наведення на перших 3 км траєкторії?",
+                options: [
+                    { text: "Між 30 м та 40 м.", correct: false },
+                    { text: "Радіус постійно збільшується від 0 м.", correct: false },
+                    { text: "Між 15 м та 25 м.", correct: true },
+                     { text: "Між 5 м та 10 м.", correct: true }
+                ]
+            },
+            {
+                question: "Що відбувається з електронікою ракети та прицілу в момент запуску?",
+                options: [
+                    { text: "Електроніка ракети синхронізується з електронікою прицілу.", correct: true },
+                    { text: "Електроніка прицілу починає генерувати промінь лише після виходу ракети з контейнера.", correct: false },
+                    { text: "Електроніка ракети надсилає сигнал підтвердження захоплення променя до прицілу.", correct: false },
+                    { text: "Електроніка прицілу повністю вимикається, і ракета переходить в автономний режим.", correct: false }
+                ]
+            },
+            {
+                question: "Що є референтним значенням для комп'ютера ракети при визначенні її положення?",
+                options: [
+                    { text: "Час, коли розгортка променя проходить центральну лінію коридору наведення.", correct: true },
+                    { text: "Сигнал від GPS-супутника, що вказує на ідеальне положення.", correct: false },
+                    { text: "Початковий кут запуску ракети, записаний в її пам'ять.", correct: false },
+                    { text: "Максимальна інтенсивність лазерного променя в центрі коридору.", correct: false }
+                ]
+            },
+            {
+                question: "В якому стані знаходиться дзеркало на гіро-стабілізованій платформі до моменту запуску ракети?",
+                options: [
+                    { text: "Воно знерухомлене (зафіксоване).", correct: true },
+                    { text: "Воно постійно рухається, компенсуючи коливання стійки.", correct: false },
+                    { text: "Воно керується джойстиком оператора для попереднього наведення.", correct: false },
+                    { text: "Воно автоматично відстежує ціль в режимі очікування.", correct: false }
+                ]
+            },
+           
+            {
+                question: "Яка головна перевага використання серво-керованого дзеркала для прицілювання після запуску?",
+                options: [
+                    { text: "Це запобігає збиванню лінії прицілювання через вібрації та поштовх під час запуску.", correct: true },
+                    { text: "Це забезпечує 10-кратне оптичне збільшення цілі.", correct: false },
+                    { text: "Це дозволяє оператору керувати двома ракетами одночасно.", correct: false },
+                    { text: "Це значно зменшує вагу та розміри всього прицільного комплексу.", correct: false }
+                ]
+            },
+            {
+                question: "Яким чином сигнал помилки змушує ракету повертатися до центральної лінії?",
+                options: [
+                    { text: "Він активує бічні імпульсні двигуни для швидкої корекції курсу.", correct: false },
+                    { text: "Він надсилається до ланцюгів контуру наведення, які впливають на керма ракети.", correct: true },
+                    { text: "Він передає інформацію оператору, який вручну коригує політ.", correct: false },
+                    { text: "Він змінює тягу маршового двигуна ракети.", correct: false }
+                ]
+            },
+            {
+                question: "Що відбувається з кутовою швидкістю лінії прицілювання в момент запуску, якщо оператор не торкається джойстика?",
+                options: [
+                    { text: "Вона зберігає те значення, яке мала в момент запуску.", correct: true },
+                    { text: "Вона автоматично подвоюється, щоб випередити ціль.", correct: false },
+                    { text: "Вона миттєво обнуляється, і приціл зупиняється.", correct: false },
+                    { text: "Вона починає коливатися через вібрацію від пострілу.", correct: false }
+                ]
+            },
+            {
+                question: "Що візуально бачить оператор у телескопі, коли потрібно провести грубе прицілювання під час супроводження цілі?",
+                options: [
+                    { text: "Спеціальні сигнали, що вказують напрямок необхідного повороту прицілу.", correct: true },
+                    { text: "Зображення цілі починає мерехтіти або зникати.", correct: false },
+                    { text: "В полі зору з'являється червона рамка.", correct: false },
+                    { text: "Вмикається звуковий сигнал тривоги.", correct: false }
+                ]
+            },
+            {
+                question: "Де на ракеті розташований приймач променя наведення?",
+                options: [
+                    { text: "У носовій частині, біля боєголовки.", correct: false },
+                    { text: "На кінцях крил для кращої точності.", correct: false },
+                    { text: "У задній частині ракети.", correct: true },
+                    { text: "По всій довжині корпусу.", correct: false }
+                ]
+            },
+            {
+                question: "Як змінюється радіус коридору наведення після того, як ракета пролетить 2 км?",
+                options: [
+                    { text: "Він починає різко звужуватися для підвищення точності.", correct: false },
+                    { text: "Він залишається незмінним, у межах 15-25 метрів.", correct: false },
+                    { text: "Він набуває параболічної форми.", correct: false },
+                    { text: "Він починає лінійно збільшуватися.", correct: true }
+                ]
+            },
+            {
+                question: "Чому центральна лінія коридору наведення завжди спрямована на ціль?",
+                options: [
+                    { text: "Тому що ракета постійно передає координати цілі на приціл.", correct: false },
+                    { text: "Тому що лінія прицілювання у телескопі співпадає з цією центральною лінією.", correct: true },
+                    { text: "Тому що гіроскопічна платформа автоматично утримує напрямок на ціль.", correct: false },
+                    { text: "Тому що промінь притягується до найбільшого об'єкта в полі зору.", correct: false }
+                ]
+            },
+            {
+                question: "Яка дія оператора призводить до руху рухомого дзеркала після запуску?",
+                options: [
+                    { text: "Переміщення голови відносно окуляра телескопа.", correct: false },
+                    { text: "Маніпуляції джойстиком для великого пальця.", correct: true },
+                    { text: "Натискання на кнопку Точне прицілювання.", correct: false },
+                    { text: "Обертання діоптричного кільця.", correct: false }
+                ]
+            },
+            {
+                question: "З яких основних частин, що переносяться окремо, складається пускова установка RBS 70 для бойового застосування?",
+                options: [
+                    { text: "Приціл, стійка, ракета та обладнання IFF", correct: false },
+                    { text: "Телескоп, гіро-платформа, стійка та ракета", correct: false },
+                    { text: "Приціл, стійка, батареї живлення та пусковий двигун", correct: false },
+                    { text: "Приціл, стійка, ракета в контейнері та COND (прилад нічного бачення)", correct: true }
+                ]
+            }
+        ];
+    </script>
+</body>
+</html>

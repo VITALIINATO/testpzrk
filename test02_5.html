@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="icon.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЦІЛІ</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: #234b30;
+            background-image:
+                repeating-linear-gradient(45deg,
+                    rgba(255, 255, 255, 0.02) 0px,
+                    rgba(255, 255, 255, 0.02) 1px,
+                    transparent 1px,
+                    transparent 20px),
+                linear-gradient(to bottom right, #2e5a3f, #1f442c);
+            background-size: 100% 100%, cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quiz-container {
+            box-sizing: border-box;
+            position: relative;
+              min-height: 720px;
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            padding: 20px;
+            border: 3px solid #228B22;
+            background: rgba(0, 50, 0, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            margin: 10px;
+        }
+        .background-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            opacity: 0.1;
+            filter: grayscale(0.7);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2d88b3, #1e4d5b);
+            transition: width 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            top: 0;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 3px 0;
+            color: #fff;
+            text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
+        }
+        .question {
+            font-size: 22px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            /* min-height: 90px; */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+    
+.option {
+    background-color: #228B22;
+    color: #fff;
+    font-size: 16px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    font-weight: bold;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+        .option:last-child {
+            margin-bottom: 0;
+        }
+        .option:hover {
+            background-color: #1ac21a;
+            transform: scale(1.02);
+            transform-origin: center;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
+        }
+        .option-letter {
+            font-weight: bold;
+            margin-right: 12px;
+            min-width: 24px;
+            color: #ffd700;
+        }
+        .result {
+            font-size: 22px;
+            background-color: rgba(0, 50, 0, 0.95);
+            color: #f0f0f0;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(34, 139, 34, 0.5);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+            font-weight: bold;
+             min-height: 30px;
+            /* height: 48px; */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .next-button {
+            display: none;
+            padding: 14px 40px;
+            font-size: 16px;
+            background-color: #2e8b57;
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            margin: 0 auto 20px;
+        }
+        .next-button:hover {
+            background-color: #226633;
+            transform: scale(1.02);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+        }
+        .restart-button {
+            display: none;
+            padding: 14px 35px;
+            font-size: 18px;
+            background-color: #2e8b57;
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+        }
+        .restart-button:hover {
+            background-color: #226633;
+            transform: scale(1.05);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+        }
+        footer {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .result.correct {
+            background-color: rgba(46, 139, 87, 0.9);
+            color: #e0ffe0;
+            border: 1px solid rgba(46, 139, 87, 0.7);
+        }
+        .result.incorrect {
+            background-color: rgba(178, 34, 34, 0.9);
+            color: #ffe0e0;
+            border: 1px solid rgba(178, 34, 34, 0.7);
+        }
+        .record-display {
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 15px;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 12px;
+            display: inline-block;
+            min-width: 200px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .record-display:hover {
+            background-color: rgba(255, 215, 0, 0.2);
+            transform: scale(1.05);
+        }
+        .errors-list {
+            text-align: left;
+            color: #fff;
+            font-size: 16px;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+        .difficulty-selection {
+            text-align: center;
+            padding: 40px 20px;
+            background: transparent;
+            border-radius: 20px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+        .difficulty-btn, .difficulty-btn2 {
+            background-color: #302e8b;
+            color: white;
+            font-size: 18px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            min-width: 200px;
+            font-weight: bold;
+            margin: 10px;
+            display: inline-block;
+        }
+        .difficulty-btn2 {
+            background-color: #8b2e2e;
+        }
+        .difficulty-btn:hover, .difficulty-btn2:hover {
+            background-color: #226622;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
+        }
+        @media (max-width: 600px) {
+            .quiz-container {
+                max-width: 95%;
+                padding: 15px;
+            }
+            .question {
+                font-size: 18px;
+                padding: 12px 15px;
+            }
+            .option {
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+            .difficulty-btn, .difficulty-btn2 {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="difficulty-selection" id="difficultySelection">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">Оберіть рівень складності:</h2>
+            <button id="easyMode" class="difficulty-btn">Легше</button>
+            <button id="hardMode" class="difficulty-btn2">Складніше</button>
+        </div>
+        <div class="background-image" id="backgroundImage"></div>
+        <div class="record-display" id="recordDisplay"></div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-text" id="progressText">1 з 10</div>
+        </div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="result" id="result"></div>
+        <button class="next-button" id="nextButton">Далі</button>
+        <div class="errors-list" id="errorsList"></div>
+        <button class="restart-button" id="restartButton">Почати знову</button>
+        <audio id="soundRight" src="right.mp3"></audio>
+        <audio id="soundWrong" src="wrong.mp3"></audio>
+        <footer>
+            <a href="index.html" style="color: #aaa; text-decoration: none;">&copy; 2025 NATO</a>
+        </footer>
+    </div>
+    <script>
+        let quizInstance = null;
+        function startQuiz(mode) {
+            document.getElementById("difficultySelection").style.display = "none";
+            document.querySelectorAll(".quiz-container > *").forEach(el => {
+                if (el.id !== "difficultySelection") el.style.display = "block";
+            });
+            quizInstance = new Quiz(questions, mode);
+        }
+        document.addEventListener("DOMContentLoaded", function() {
+            // Start quiz immediately without difficulty selection
+            startQuiz("multiple-choice");
+            
+            document.getElementById('restartButton').onclick = function() {
+                window.location.href = "index.html";
+            };
+        });
+        document.getElementById('recordDisplay').addEventListener('click', function() {
+            if (quizInstance && confirm("Ви впевнені, що хочете скинути рекорд?")) {
+                quizInstance.resetRecord();
+            }
+        });
+        class Quiz {
+            constructor(questions, mode = "multiple-choice") {
+                this.questions = questions;
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.errors = [];
+                this.mode = mode;
+                this.shuffleQuestions();
+                this.showQuestion();
+                this.initRecordDisplay();
+                this.awaitingNext = false;
+            }
+            initRecordDisplay() {
+                const recordDisplay = document.getElementById('recordDisplay');
+                const total = this.questions.length;
+                let recordKey = "quizRecord_easy";
+                const savedRecord = localStorage.getItem(recordKey);
+                if (savedRecord && total) {
+                    recordDisplay.innerText = `Рекорд: ${savedRecord} з ${total}`;
+                } else {
+                    recordDisplay.innerText = `Рекорд: 0 з ${total || 10}`;
+                }
+            }
+            shuffleQuestions() {
+                for (let i = this.questions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.questions[i], this.questions[j]] = [this.questions[j], this.questions[i]];
+                }
+            }
+            showQuestion() {
+                const currentQuestion = this.questions[this.currentQuestionIndex];
+                document.getElementById('question').innerText = currentQuestion.question;
+                this.showOptions(currentQuestion.options);
+                this.setBackgroundImage(currentQuestion.image);
+                document.getElementById('result').innerText = '';
+                document.getElementById('result').className = 'result';
+                document.getElementById('restartButton').style.display = 'none';
+                document.getElementById('nextButton').style.display = 'none';
+                document.getElementById('errorsList').innerHTML = '';
+                document.getElementById('errorsList').style.display = 'none';
+                this.updateProgress();
+                this.awaitingNext = false;
+            }
+            showOptions(options) {
+                const optionsContainer = document.getElementById("options");
+                optionsContainer.innerHTML = "";
+                this.shuffleOptions(options);
+                const numbers = ['1', '2', '3', '4'];
+                options.forEach((option, index) => {
+                    const button = document.createElement("button");
+                    button.className = "option";
+                    const number = numbers[index] || (index + 1).toString();
+                    button.innerHTML = `<span class="option-letter">${number}.</span>${option.text}`;
+                    button.onclick = () => this.checkAnswer(option, index);
+                    optionsContainer.appendChild(button);
+                });
+            }
+            shuffleOptions(options) {
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+            }
+            checkAnswer(selectedOption, selectedIndex) {
+                if (this.awaitingNext) return;
+                
+                const soundRight = document.getElementById("soundRight");
+                const soundWrong = document.getElementById("soundWrong");
+                const currentQuestion = this.questions[this.currentQuestionIndex];
+                const selectedText = selectedOption.text;
+                
+                // Find the correct option and its index
+                let correctIndex = -1;
+                let correctText = "";
+                for (let i = 0; i < currentQuestion.options.length; i++) {
+                    if (currentQuestion.options[i].correct) {
+                        correctIndex = i;
+                        correctText = currentQuestion.options[i].text;
+                        break;
+                    }
+                }
+                const correctNumber = correctIndex + 1;
+                
+                if (selectedOption.correct) {
+                    this.score++;
+                    document.getElementById('result').innerText = 'Вірно!';
+                    document.getElementById('result').className = 'result correct';
+                    soundRight.currentTime = 0;
+                    soundRight.play();
+                } else {
+                    this.errors.push({ question: currentQuestion.question, user: selectedText, correct: correctText });
+                    document.getElementById('result').innerText = `Невірно. Правильна відповідь: ${correctNumber}`;
+                    document.getElementById('result').className = 'result incorrect';
+                    soundWrong.currentTime = 0;
+                    soundWrong.play();
+                }
+                
+                // Disable option buttons
+                const optionButtons = document.querySelectorAll('.option');
+                optionButtons.forEach(button => {
+                    button.disabled = true;
+                    button.style.opacity = '0.6';
+                    button.style.cursor = 'not-allowed';
+                });
+                
+                // Show next button
+                document.getElementById('nextButton').style.display = 'block';
+                this.awaitingNext = true;
+            }
+            moveToNextQuestion() {
+                this.currentQuestionIndex++;
+                if (this.currentQuestionIndex < this.questions.length) {
+                    this.showQuestion();
+                } else {
+                    this.showResult();
+                }
+            }
+            showResult() {
+                const total = this.questions.length;
+                const score = this.score;
+                document.getElementById('question').innerText = `Ваш результат: ${score} з ${total}`;
+                document.getElementById('options').innerHTML = '';
+                document.getElementById('result').style.display = 'none';
+                document.getElementById('nextButton').style.display = 'none';
+                const errorsList = document.getElementById('errorsList');
+                errorsList.style.display = 'block';
+                errorsList.innerHTML = '<strong>Помилки:</strong><br>';
+                if (this.errors.length === 0) {
+                    errorsList.innerHTML += '<br>Усі відповіді правильні!';
+                } else {
+                    this.errors.forEach(err => {
+                        errorsList.innerHTML += `<br>Питання: "${err.question}"<br>Ваша відповідь: "${err.user}" — Правильна відповідь: "${err.correct}"<br>`;
+                    });
+                }
+                document.getElementById('progressText').innerText = '';
+                document.getElementById('progressFill').style.width = '100%';
+                document.getElementById('restartButton').style.display = 'block';
+                let recordKey = "quizRecord_easy";
+                const currentScore = score;
+                const savedRecord = localStorage.getItem(recordKey);
+                let record = savedRecord ? parseInt(savedRecord) : 0;
+                const recordDisplay = document.getElementById('recordDisplay');
+                if (currentScore > record) {
+                    localStorage.setItem(recordKey, currentScore);
+                    recordDisplay.innerText = `Рекорд: ${currentScore} з ${total}`;
+                } else {
+                    recordDisplay.innerText = `Рекорд: ${record} з ${total}`;
+                }
+            }
+            updateProgress() {
+                const totalQuestions = this.questions.length;
+                const progressPercent = totalQuestions === 0 ? 0 : (this.currentQuestionIndex / totalQuestions) * 100;
+                document.getElementById('progressText').innerText = `${this.currentQuestionIndex + 1} з ${totalQuestions}`;
+                document.getElementById('progressFill').style.width = `${((this.currentQuestionIndex) / totalQuestions) * 100}%`;
+            }
+            setBackgroundImage(imageUrl) {
+                const bgImage = document.getElementById('backgroundImage');
+                bgImage.style.backgroundImage = imageUrl ? `url(${imageUrl})` : 'none';
+                bgImage.style.opacity = imageUrl ? '0.15' : '0';
+            }
+            resetRecord() {
+                const recordKey = "quizRecord_easy";
+                localStorage.removeItem(recordKey);
+                this.initRecordDisplay();
+            }
+        }
+        
+        // Add event listener for next button
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById('nextButton').onclick = function() {
+                if (quizInstance) {
+                    quizInstance.moveToNextQuestion();
+                }
+            };
+        });
+        
+        const questions = [
+            {
+                question: "Каков основной принцип наведения ракеты RBS-70?",
+                options: [
+                    { text: "Ракета получает координаты GPS от прицела и следует по ним к цели.", correct: false },
+                    { text: "Ракета следует за лучом наведения, который создается в прицеле.", correct: true },
+                    { text: "Наведение осуществляется по проводам, которые разматываются с ракеты после запуска.", correct: false },
+                    { text: "Ракета использует инфракрасную головку самонаведения для захвата тепловой сигнатуры цели.", correct: false }
+                ]
+            },
+           {
+                question: "Как ракета определяет свое положение внутри коридора наведения?",
+                options: [
+                    { text: "Используя собственную инерциальную систему навигации для отслеживания отклонений от курса.", correct: false },
+                    { text: "Путем анализа интенсивности лазерного луча в четырех разных точках на своем корпусе.", correct: false },
+                    { text: "Она получает закодированные цифровые сигналы, которые точно указывают ее координаты.", correct: false },
+                    { text: "С помощью измерения разницы во времени между ожидаемым и фактическим моментом прохождения луча через приемник.", correct: true }
+                ]
+            },
+            {
+                question: "Каково назначение системы зум-объективов в прицеле RBS-70?",
+                options: [
+                    { text: "Для увеличения мощности лазерного луча по мере удаления ракеты.", correct: false },
+                    { text: "Для изменения угла конуса коридора наведения с целью поддержания постоянной интенсивности света и увеличения разрешения.", correct: true },
+                    { text: "Для увеличения изображения цели для оператора.", correct: false },
+                    { text: "Для автоматической фокусировки луча наведения на цели.", correct: false }
+                ]
+            },
+            {
+                question: "В какой момент после запуска ракеты может потребоваться грубое прицеливание (поворот всего прицела)?",
+                options: [
+                    { text: "Когда зеркало системы точного прицеливания приближается к своему пределу отклонения.", correct: true },
+                    { text: "Если цель выполняет резкий маневр уклонения.", correct: false },
+                    { text: "Немедленно после запуска, чтобы 'поймать' ракету в луч наведения.", correct: false },
+                    { text: "Грубое прицеливание никогда не используется после запуска ракеты.", correct: false }
+                ]
+            },
+           {
+                question: "Какую форму имеет коридор наведения и как он формируется?",
+                options: [
+                    { text: "Цилиндрическую; формируется четырьмя статичными лазерными лучами, определяющими его границы.", correct: false },
+                    { text: "Коническую; формируется лазерным лучом, который совершает горизонтальные и вертикальные развертки.", correct: true },
+                    { text: "Прямоугольную; формируется двумя колеблющимися лазерными плоскостями.", correct: false },
+                    { text: "Сферическую; генерируется самой ракетой вокруг себя.", correct: false }
+                ]
+            },
+            
+        ];
+    </script>
+</body>
+</html>
+

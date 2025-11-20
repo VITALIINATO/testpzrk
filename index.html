@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ТТХ Адмін Панель</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        military: {
+                            dark: '#001400',
+                            green: '#194619',
+                            light: '#e0e8d0',
+                            accent: '#ccc560',
+                            border: '#2a5c38',
+                            surface: 'rgba(0, 20, 0, 0.8)',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tahoma', 'Arial Narrow', 'sans-serif'],
+                    },
+                    animation: {
+                        'scan': 'bgScan 15s linear infinite',
+                        'glow': 'titleGlow 2s infinite alternate',
+                        'fade-in': 'fadeIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                    },
+                    keyframes: {
+                        bgScan: {
+                            '0%': { backgroundPosition: '0% 0%, 0 0, 0 0' },
+                            '100%': { backgroundPosition: '100% 100%, 20px 20px, 0 0' }
+                        },
+                        titleGlow: {
+                            '0%': { textShadow: '0 0 8px rgba(60, 130, 60, 0.7), 0 1px 1px #000' },
+                            '100%': { textShadow: '0 0 12px rgba(80, 180, 80, 0.9), 0 0 3px rgba(40, 100, 40, 0.8), 0 1px 1px #000' }
+                        },
+                        fadeIn: {
+                            'from': { opacity: '0', transform: 'translateY(20px)' },
+                            'to': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            background-color: #001400;
+            color: #e0e8d0;
+        }
+        /* Custom Scrollbar for the military look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a1f0a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a5c38; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3a6c48; 
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "recharts": "https://aistudiocdn.com/recharts@^3.4.1",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
